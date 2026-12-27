@@ -1,6 +1,6 @@
 # Kagewerk Pal
 
-<!-- demo -->
+![Demo](demo.gif)
 
 **A small girl who lives on your Hyprland desktop.** She walks, climbs up the side of your screen, sits on your windows, naps when you leave, and keeps your focus timer.
 
