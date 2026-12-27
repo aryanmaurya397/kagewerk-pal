@@ -1,0 +1,14 @@
+[Unit]
+Description=Minima Pal desktop companion
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/quickshell -c minima-pal
+Restart=on-failure
+RestartSec=2
+Environment=MALLOC_ARENA_MAX=2
+MemoryMax=400M
+
+[Install]
+WantedBy=graphical-session.target

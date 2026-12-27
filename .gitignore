@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+venv/
+build/
+*.so
+*.bak*
+.env*
+# personal data: never commit
+vault*.json
+snippets.json
+library.json
+state.json
+pal.json
+pins/
