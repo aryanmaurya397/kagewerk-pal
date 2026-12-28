@@ -56,7 +56,7 @@ top = int(SH * .5); move(hn, -8, top, SW + 16, SH - top)
 s = p.until("sits on Notepad", lambda s: s["perch"] == str(hn) and still(s), 25); time.sleep(1); shot("2-on-notepad")
 ok("sits exactly on Notepad's top edge", abs(s["py"] + 1 - edges(hn).top) <= 2)
 
-u.SetForegroundWindow(hn); x, y = s["px"], s["py"]
+u.SetForegroundWindow(hn); time.sleep(.3); ok("(Notepad has focus)", u.GetForegroundWindow() == hn); x, y = s["px"], s["py"]
 # the mouse
 def at(x, y): return u.GetAncestor(u.WindowFromPoint(w.POINT(int(x), int(y))), 2)
 u.SetCursorPos(int(x + 200 if x < SW / 2 else x - 200), int(y + 60)); time.sleep(.4); q = w.POINT(); u.GetCursorPos(ctypes.byref(q))
@@ -67,6 +67,7 @@ love = p.state()["love"]; click(cx, cy + 1); time.sleep(.6); ok("a click pokes h
 ok("without taking focus from Notepad", u.GetForegroundWindow() == hn)
 p.until("poke is over", lambda s: s["move"] == "sit", 12)
 click(cx, cy + 1, True); ok("right click opens the menu", p.state()["menu"]); shot("4-menu")
+s = p.state(); mx, my, mw, mh = s["menuAt"]; click(mx + 60, my + 5 + 26 * 6.5); ok("a menu item works (Size)", p.state()["mem"]["size"] == 1.3); p('set {"size":1}')
 u.SetCursorPos(5, 5); p.until("menu closes by itself", lambda s: not s["menu"], 5); ok("menu closes when the mouse leaves")
 
 move(hn, -8, top + 60, SW + 16, SH - top)
@@ -75,6 +76,15 @@ p.until("climbs the screen edge", lambda s: s["act"] == "climb", 20); time.sleep
 p.until("sits on Notepad again", lambda s: s["perch"] == str(hn) and still(s), 40); ok("climbs back up and sits down again")
 u.ShowWindow(hn, 3); p.until("home on the taskbar", lambda s: s["where"] == "home" and still(s), 20); time.sleep(1); shot("6-home"); ok("maximised window: sits on the taskbar")
 s = p.state(); u.SetCursorPos(int(s["px"]), int(s["py"] - 20)); time.sleep(.5); ok("she is above the taskbar, not behind it", at(s["px"], s["py"] - 20) == me); u.SetCursorPos(5, 5)
+
+# pick her up and throw her
+move_to = lambda x, y: (u.SetCursorPos(int(x), int(y)), time.sleep(.03))
+u.ShowWindow(hn, 6); s = p.until("out again", lambda s: s["where"] == "desk" and still(s), 20)
+time.sleep(.5); s = p.state(); hx, hy, hw, hh = s["hit"]; x, y = hx + hw / 2, hy + hh / 2; u.SetCursorPos(int(x), int(y)); time.sleep(.4)
+u.mouse_event(2, 0, 0, 0, 0); d = 1 if x < SW / 2 else -1
+for i in range(20): move_to(x + d * i * 8, y - i * 14)
+ok("can be picked up", p.state()["dragging"]); shot("7-drag"); u.mouse_event(4, 0, 0, 0, 0); time.sleep(.15)
+ok("flies when thrown", p.state()["falling"]); p.until("lands", still, 15); ok("lands"); u.SetCursorPos(5, 5); u.ShowWindow(hn, 3)
 
 full = subprocess.Popen([sys.executable, "-c", "import tkinter as t; r=t.Tk(); r.title('film'); r.attributes('-fullscreen',1); r.after(300, r.focus_force); r.after(6000, r.destroy); r.mainloop()"])
 try: p.until("hides", lambda s: not s["up"], 6); ok("hides for a fullscreen app")

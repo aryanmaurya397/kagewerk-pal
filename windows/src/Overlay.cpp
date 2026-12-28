@@ -13,7 +13,8 @@
 
 Overlay::Overlay(Senses *senses) : m_senses(senses)
 {
-    setFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::Tool | Qt::WindowDoesNotAcceptFocus | Qt::NoDropShadowWindowHint | Qt::WindowTransparentForInput);
+    setFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::Tool | Qt::WindowDoesNotAcceptFocus | Qt::NoDropShadowWindowHint);
+    // not Qt::WindowTransparentForInput: with it Qt throws her clicks away even while setSolid(true)
     setColor(Qt::transparent);
     setResizeMode(SizeRootObjectToView);
     setTitle("Kagewerk Pal");
@@ -63,7 +64,7 @@ void Overlay::refresh()
 {
     const bool up = rootObject()->property("up").toBool();
     if (up == isVisible()) return;
-    if (up) { show(); setSolid(false); raiseAgain(); } else hide();
+    if (up) { setSolid(false); show(); setSolid(false); raiseAgain(); } else hide();
 }
 
 void Overlay::follow()
@@ -84,8 +85,10 @@ void Overlay::setSolid(bool on)
 #ifdef Q_OS_WIN
     const HWND h = reinterpret_cast<HWND>(winId());
     const LONG_PTR ex = GetWindowLongPtrW(h, GWL_EXSTYLE);
-    const LONG_PTR want = on ? ex & ~LONG_PTR(WS_EX_TRANSPARENT) : ex | WS_EX_TRANSPARENT | WS_EX_LAYERED;
+    const LONG_PTR base = ex | WS_EX_LAYERED | WS_EX_NOACTIVATE;
+    const LONG_PTR want = on ? base & ~LONG_PTR(WS_EX_TRANSPARENT) : base | WS_EX_TRANSPARENT;
     if (want != ex) SetWindowLongPtrW(h, GWL_EXSTYLE, want);
+    if (!(ex & WS_EX_LAYERED)) SetLayeredWindowAttributes(h, 0, 255, LWA_ALPHA);    // a layered window stays invisible without this
 #endif
     m_solid = on;
 }

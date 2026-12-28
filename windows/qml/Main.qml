@@ -467,7 +467,7 @@ Item {
     function command(line: string): string {
         const w = line.split(" "), a = w[0], rest = line.slice(a.length + 1)
         switch (a) {
-        case "state": return JSON.stringify({ where: pal.where, mini: pal.mini, move: girl.move, act: pal.act, base: pal.base, perch: pal.perch, px: pal.px, py: pal.py, k: pal.k, flying: pal.flying, falling: pal.falling, dragging: pal.dragging, phase: pal.phase, clock: pal.clock, look: pal.lookN, love: pal.mem.love, mem: pal.mem, bubble: bubble.text, menu: menu.visible, up: up, inside: inside, hit: [hit.x, hit.y, hit.width, hit.height], floorY: pal.floorY, homeX: pal.homeX, w: sw, h: sh, wins: sense.wins, spots: pal.spots(), music: sense.music, online: sense.online, battery: sense.battery, charging: sense.charging, app: sense.app, fullscreen: sense.fullscreen })
+        case "state": return JSON.stringify({ where: pal.where, mini: pal.mini, move: girl.move, act: pal.act, base: pal.base, perch: pal.perch, px: pal.px, py: pal.py, k: pal.k, flying: pal.flying, falling: pal.falling, dragging: pal.dragging, phase: pal.phase, clock: pal.clock, look: pal.lookN, love: pal.mem.love, mem: pal.mem, bubble: bubble.text, menu: menu.visible, menuAt: [menu.x, menu.y, menu.width, menu.height], up: up, inside: inside, hit: [hit.x, hit.y, hit.width, hit.height], floorY: pal.floorY, homeX: pal.homeX, w: sw, h: sh, wins: sense.wins, spots: pal.spots(), music: sense.music, online: sense.online, battery: sense.battery, charging: sense.charging, app: sense.app, fullscreen: sense.fullscreen })
         case "play": return pal.play(rest)
         case "moves": return Object.keys(M.moves).join(" ")
         case "show": pal.start(rest, 600); return "ok"                   // hold one move
