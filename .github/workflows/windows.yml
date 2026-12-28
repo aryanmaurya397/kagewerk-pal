@@ -1,0 +1,66 @@
+name: Windows
+on:
+  push:
+    branches: [windows]
+    paths: ["windows/**", "pal/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    env: { QT: 6.8.3 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: qt
+        with: { path: "C:/Qt", key: "qt-6.8.3-msvc2022" }
+      - if: steps.qt.outputs.cache-hit != 'true'
+        run: |
+          pip install aqtinstall==3.2.1
+          python -m aqt install-qt windows desktop $env:QT win64_msvc2022_64 -O C:/Qt
+      - name: Build
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set VS=%%i
+          call "%VS%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          cmake -S windows -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=C:/Qt/%QT%/msvc2022_64 || exit /b 1
+          cmake --build build || exit /b 1
+          mkdir KagewerkPal && copy build\KagewerkPal.exe KagewerkPal\ || exit /b 1
+          C:\Qt\%QT%\msvc2022_64\bin\windeployqt.exe --release --qmldir windows\qml --no-translations --no-compiler-runtime --no-opengl-sw --no-system-dxc-compiler KagewerkPal\KagewerkPal.exe || exit /b 1
+          for /d %%d in ("%VCToolsRedistDir%x64\Microsoft.VC*.CRT") do copy "%%d\*.dll" KagewerkPal\ || exit /b 1
+          copy LICENSE KagewerkPal\LICENSE.txt
+          xcopy /i windows\licenses KagewerkPal\licenses
+      - name: Zip
+        shell: pwsh
+        run: |
+          Compress-Archive KagewerkPal KagewerkPal-win64.zip
+          $h = (Get-FileHash KagewerkPal-win64.zip -Algorithm SHA256).Hash.ToLower()
+          "$h  KagewerkPal-win64.zip" | Out-File -Encoding ascii KagewerkPal-win64.zip.sha256
+          Get-Content KagewerkPal-win64.zip.sha256
+          (Get-Item KagewerkPal-win64.zip).Length / 1MB
+          Get-ChildItem -Recurse KagewerkPal -File | Sort-Object Length -Descending | Select-Object -First 25 Length, FullName | Format-Table -AutoSize
+      - uses: actions/upload-artifact@v4
+        with: { name: KagewerkPal-win64, path: "KagewerkPal-win64.zip*" }
+
+  # these machines have no Qt: she must run from the zip alone
+  test:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix: { part: [moves, life, perch, timer, wardrobe, desktop] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: KagewerkPal-win64 }
+      - run: Expand-Archive KagewerkPal-win64.zip .
+      - name: Test
+        working-directory: windows/tests
+        run: |
+          $exe = "$env:GITHUB_WORKSPACE\KagewerkPal\KagewerkPal.exe"; $out = "$env:GITHUB_WORKSPACE\out"
+          if ("${{ matrix.part }}" -eq "desktop") { pip install -q pillow psutil; python desktop.py $exe $out } else { python behave.py $exe ${{ matrix.part }} $out }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "out-${{ matrix.part }}", path: out }

@@ -1,0 +1,4 @@
+Kagewerk Pal is MIT licensed (LICENSE.txt). It also ships:
+- Qt 6 (https://www.qt.io), LGPL 3, unmodified, as separate DLL files that you may replace. Source: https://download.qt.io
+- Space Grotesk, SIL Open Font License 1.1
+- Microsoft Visual C++ runtime DLLs
