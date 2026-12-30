@@ -103,7 +103,7 @@ ShellRoot {
             property bool dragging: false
             property real vx: 0
             property real vy: 0
-            readonly property real barY: win.sh - 334     // on top of the date in the side bar
+            readonly property real barY: win.sh - 384     // just above the day text in the side bar; even the longest date (WEDNESDAY 30 MAY) ends 376 up
             readonly property real kBar: 0.205
             readonly property real kDesk: 0.30 * mem.size
             property real k: kBar
